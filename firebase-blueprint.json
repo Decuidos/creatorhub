@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with nickname and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "nickname": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "isBanned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "nickname", "role"]
+    },
+    "Creator": {
+      "title": "Creator",
+      "description": "Content creator profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "nickname": { "type": "string" },
+        "isAvailable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "Content": {
+      "title": "Content",
+      "description": "Media content uploaded by users.",
+      "type": "object",
+      "properties": {
+        "creatorName": { "type": "string" },
+        "source": { "type": "string" },
+        "howObtained": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "mediaUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "uploaderUid": { "type": "string" },
+        "uploaderNickname": { "type": "string" },
+        "isOfficial": { "type": "boolean" },
+        "votesPositive": { "type": "number" },
+        "votesNegative": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorName", "mediaUrl", "uploaderUid"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "User comments on content.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string" },
+        "userUid": { "type": "string" },
+        "userNickname": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentId", "userUid", "text"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Reports on content.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string" },
+        "reporterUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentId", "reporterUid", "reason"]
+    },
+    "Suggestion": {
+      "title": "Suggestion",
+      "description": "User suggestions for new creators.",
+      "type": "object",
+      "properties": {
+        "creatorName": { "type": "string" },
+        "userUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorName", "userUid"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Content categories (Instagram, OnlyFans, etc.).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Admin announcements or ads.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["announcement", "ad"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": "User", "description": "User profiles" },
+    "/creators/{creatorId}": { "schema": "Creator", "description": "Content creators" },
+    "/contents/{contentId}": { "schema": "Content", "description": "Uploaded content" },
+    "/comments/{commentId}": { "schema": "Comment", "description": "User comments" },
+    "/reports/{reportId}": { "schema": "Report", "description": "Content reports" },
+    "/suggestions/{suggestionId}": { "schema": "Suggestion", "description": "Creator suggestions" },
+    "/categories/{categoryId}": { "schema": "Category", "description": "Content categories" },
+    "/announcements/{announcementId}": { "schema": "Announcement", "description": "Admin announcements" }
+  }
+}

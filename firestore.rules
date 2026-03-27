@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "juanichitolol@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isBanned() {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isBanned == true;
+    }
+
+    // User Rules
+    match /users/{uid} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(uid) && request.resource.data.role == 'user' && request.resource.data.isBanned == false;
+      allow update: if isAdmin() || (isOwner(uid) && request.resource.data.role == resource.data.role && request.resource.data.isBanned == resource.data.isBanned);
+    }
+
+    // Creator Rules
+    match /creators/{creatorId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Content Rules
+    match /contents/{contentId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && !isBanned();
+      allow update: if isAuthenticated() && !isBanned() && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['votesPositive', 'votesNegative']) ||
+        isAdmin() ||
+        (resource.data.uploaderUid == request.auth.uid && request.resource.data.uploaderUid == resource.data.uploaderUid)
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Comment Rules
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && !isBanned();
+      allow delete: if isAdmin() || resource.data.userUid == request.auth.uid;
+    }
+
+    // Report Rules
+    match /reports/{reportId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated() && !isBanned();
+      allow update: if isAdmin();
+    }
+
+    // Suggestion Rules
+    match /suggestions/{suggestionId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && !isBanned();
+      allow delete: if isAdmin();
+    }
+
+    // Category Rules
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Announcement Rules
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
